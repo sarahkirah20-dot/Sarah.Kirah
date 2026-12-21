@@ -1,0 +1,25 @@
+# Copies Sarah's portfolio from the Hostinger site to this GitHub Pages site.
+# Runs every 3 hours, after every push, and on demand (Actions > Sync from Hostinger > Run workflow).
+name: Sync from Hostinger
+on:
+  schedule: [{ cron: "17 */3 * * *" }]
+  push: { branches: [main], paths-ignore: ["uploads/**", "state.json"] }
+  workflow_dispatch:
+permissions: { contents: write, pages: write }
+concurrency: { group: sync, cancel-in-progress: false }
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    env: { SRC: "https://tonal-lightyellow-crow-55.hostingersite.com" }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch content and new images
+        run: python3 .github/sync.py
+      - name: Commit changes
+        run: |
+          git config user.name "Kirah sync"; git config user.email "actions@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet && echo "Nothing changed" || (git commit -m "Sync from Hostinger" && git push)
+      - name: Publish the new version
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds" >/dev/null || echo "Pages will publish on its own"

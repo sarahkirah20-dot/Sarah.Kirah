@@ -1,0 +1,6 @@
+Sound
+Film sound and the violin theme "Kirah": original composition made for sarahkirah's portfolio.
+Violin notes: performed with samples from tonejs-instruments by Nicholaus Brosowsky
+https://github.com/nbrosowsky/tonejs-instruments
+Licence: Creative Commons Attribution 3.0, https://creativecommons.org/licenses/by/3.0/
+Changes made: retuned, re-pitched, joined into phrases and mixed with reverb.
