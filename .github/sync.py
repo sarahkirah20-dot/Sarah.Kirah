@@ -5,7 +5,7 @@ SRC = os.environ["SRC"].rstrip("/")
 def get(path, tries=3):
     for i in range(tries):
         try:
-            with urllib.request.urlopen(urllib.request.Request(f"{SRC}/{path}", headers={"User-Agent": "kirah-sync"}), timeout=60) as r:
+            with urllib.request.urlopen(urllib.request.Request(f"{SRC}/{path}", headers={"User-Agent": "Mozilla/5.0 (compatible; KirahSync/1.0; +https://github.com/sarahkirah20-dot/Sarah.Kirah)"}), timeout=25) as r:
                 if r.status == 200: return r.read()
         except Exception as e: err = e
     raise RuntimeError(f"{path}: {err}")

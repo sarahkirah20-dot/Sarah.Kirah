@@ -14,14 +14,15 @@ window.Arena = (() => {
       const b = M.Bodies.rectangle(clamp((i * .618 % 1) * W, w / 2 + 8, W - w / 2 - 8), -60 - i * 66, w, h, { chamfer: { radius: h * .36 }, restitution: .38, friction: .3, angle: ((i * 37 % 20) / 20 - .5) * .8 }); b.g = g; b.z = ((i * 29 % 11) / 11 - .5) * (D - d) * .55; b.tw = ((i * 13 % 9) / 9 - .5); return b }); M.Composite.add(eng.world, bodies);
   }
   function step(ms) {
-    raf = requestAnimationFrame(step); if (!vis || document.hidden || host.hidden) { step.l = ms; return } const real = Math.min(ms - (step.l || ms), 100); step.l = ms; Holo.time.value = ms / 1000;
+    raf = requestAnimationFrame(step); if (!vis || document.hidden || host.hidden || api.paused) { step.l = ms; return } const real = Math.min(ms - (step.l || ms), 100); step.l = ms; Holo.time.value = ms / 1000;
     // physics runs in fixed real-time steps, so the blocks fall at the same speed however slow the screen draws
     acc += real; let n = 0; while (acc >= 16.667 && n < 4) { if (grab) M.Body.setVelocity(grab.b, { x: clamp((grab.x - grab.b.position.x) * .25, -38, 38), y: clamp((grab.y - grab.b.position.y) * .25, -38, 38) }); M.Engine.update(eng, 16.667); acc -= 16.667; n++ } if (n === 4) acc = 0;
     ft += (real - ft) * .05; if (ft > 24 && pr > 1 && ms - drop > 1500) { drop = ms; pr = Math.max(1, pr - .25); R.setPixelRatio(pr); R.setSize(W, H, false) }
     for (const b of bodies) { const p = b.position; if (p.y > H + 200 || p.x < -200 || p.x > W + 200) M.Body.setPosition(b, { x: W / 2, y: -40 }); const v = clamp(b.angularVelocity * 3, -.6, .6) + clamp(b.velocity.y * .015, -.5, .5); b.sp = (b.sp || 0) + (v - (b.sp || 0)) * .1; b.g.position.set(p.x - W / 2, H / 2 - p.y, b === grab?.b ? D * .3 : b.z); b.g.rotation.set(b.sp * .8 + b.tw * .12, b.tw * .5 + b.sp, 0); b.g.rotation.z = -b.angle; b.g.rotation.order = 'ZYX' }
     cx += (mx * W * .16 - cx) * .06; cy += (my * H * .12 + H * .07 - cy) * .06; cam.position.x = cx; cam.position.y = cy; cam.lookAt(0, 0, 0); R.render(scene, cam);
   }
-  return {
+  const api = {
+    paused: false,
     start(el, list, onGrab) {
       host = el; names = list; try { const c = el.querySelector('canvas'); R = new T.WebGLRenderer({ canvas: c, alpha: true, antialias: true }) } catch (e) { return false }
       pr = Math.min(devicePixelRatio || 1, 1.75); R.setPixelRatio(pr); R.toneMapping = T.ACESFilmicToneMapping; scene = new T.Scene(); scene.environment = Holo.env(R); cam = new T.PerspectiveCamera(32, 1, 1, 6000); const a = new T.DirectionalLight(0xffffff, 1.8); a.position.set(.4, 1, 1.4); const b = new T.PointLight(0x8b3dff, 2.4e5, 0, 1.75); b.position.set(0, -80, 120); scene.add(a, b); build(); raf = requestAnimationFrame(step);
@@ -31,4 +32,5 @@ window.Arena = (() => {
       addEventListener('pointermove', e => { const p = at(e); mx = clamp(p.x / p.r.width - .5, -.6, .6); my = clamp(.5 - p.y / p.r.height, -.6, .6); if (grab) { grab.x = p.x; grab.y = p.y } }, { passive: true }); for (const n of ['pointerup', 'pointercancel']) addEventListener(n, () => grab = null); return true;
     }, set(list) { if (JSON.stringify(list) === JSON.stringify(names)) return; names = list; R && build() }, get on() { return !!R }
   };
+  return api;
 })();
