@@ -19,6 +19,8 @@ for f in ["index.html", "app.js", "admin.js", "arena.js", "kirah.js", "holo.js",
     try:
         b = get(f)
         if f == "index.html" and b"<html" not in b.lower()[:2000]: continue
+        if f == "index.html":  # drop the banner that Hostinger's free plan adds to every page
+            b = re.sub(rb"<hst-trial-banner>.*?</hst-trial-banner>", b"", b, flags=re.S)
         open(f, "wb").write(b)
     except Exception as e: print("skip", f, e)
 for d in ["sound/film.mp3", "sound/theme.mp3"]:
