@@ -1,9 +1,8 @@
 # Copies Sarah's portfolio from the Hostinger site to this GitHub Pages site.
-# Runs every 3 hours, after every push, and on demand (Actions > Sync from Hostinger > Run workflow).
-name: Sync from Hostinger
+# The admin panel now saves on GitHub, so this no longer runs by itself.
+# Running it by hand REPLACES the GitHub content with whatever is on Hostinger.
+name: Import from Hostinger (manual, replaces GitHub content)
 on:
-  schedule: [{ cron: "17 */3 * * *" }]
-  push: { branches: [main], paths-ignore: ["uploads/**", "state.json"] }
   workflow_dispatch:
 permissions: { contents: write, pages: write }
 concurrency: { group: sync, cancel-in-progress: false }

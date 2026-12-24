@@ -14,19 +14,6 @@ try:
     assert state.get("site") and state.get("projects"), "empty state"
 except Exception as e:
     print("Hostinger did not answer, keeping the last copy:", e); sys.exit(0)
-# code files: follow whatever is live on Hostinger (host.js stays the GitHub version)
-for f in ["index.html", "app.js", "admin.js", "arena.js", "kirah.js", "holo.js", "fog.js", "sound.js", "data.js", "style.css", "credits.txt"]:
-    try:
-        b = get(f)
-        if f == "index.html" and b"<html" not in b.lower()[:2000]: continue
-        if f == "index.html":  # drop the banner that Hostinger's free plan adds to every page
-            b = re.sub(rb"<hst-trial-banner>.*?</hst-trial-banner>", b"", b, flags=re.S)
-        open(f, "wb").write(b)
-    except Exception as e: print("skip", f, e)
-for d in ["sound/film.mp3", "sound/theme.mp3"]:
-    if not os.path.exists(d):
-        try: open(d, "wb").write(get(d))
-        except Exception as e: print("skip", d, e)
 # images and files the content points to
 used = sorted(set(re.findall(r'uploads/[^"\\\s?#]+', raw.decode("utf-8"))))
 ok = 0

@@ -35,6 +35,7 @@ const panel = html => { let p = $('#panel'); if (!p) { p = document.createElemen
 const shut = () => $('#panel')?.remove();
 $('#admin').onclick = async () => { if (logged) return dash(); panel('<header><b>Admin</b><button class="i" data-x aria-label="Close">×</button></header><div><p class="note">Checking access…</p></div>'); await Promise.race([boot, new Promise(r => setTimeout(r, 12000))]); login() };
 async function login(change) {
+  if (window.Host?.github) return ghLogin(change);
   if (window.Host) return hostLogin(change);
   if (!db || !owner || !uid) { panel('<header><b>Admin</b><button class="i" data-x aria-label="Close">×</button></header><div><p class="note">Only the owner of this site can open the admin panel. If that is you, open the site from your own Claude account and try again.</p></div>'); return }
   let rec = null; try { const s = await lock().get(); rec = s.exists ? s.data() : null } catch (e) { return panel('<header><b>Admin</b><button class="i" data-x aria-label="Close">×</button></header><div><p class="note">Could not reach the database. Close this and try again.</p></div>') }
@@ -44,6 +45,13 @@ async function login(change) {
   $('form', p).onsubmit = async e => { e.preventDefault(); const u = $('#lg-user').value, w = $('#lg-pass').value, er = $('.err', p), bt = $('.go', p); er.textContent = ''; bt.disabled = true;
     try { if (make) { if (w.length < 8) throw 'Use at least 8 characters.'; if (w !== $('#lg-pass2').value) throw 'The two passwords don’t match.'; const salt = b64(crypto.getRandomValues(new Uint8Array(16))); await lock().set({ salt, hash: await hash(u, w, salt) }) } else if (await hash(u, w, rec.salt) !== rec.hash) { bad++; await new Promise(r => setTimeout(r, Math.min(8000, 500 * 2 ** bad))); throw 'Wrong username or password.' }
       er.textContent = 'Opening…'; await seed(); logged = true; bar(); dash(); Kirah.setMood('happy', 2500); Kirah.spin(); App.talk('Welcome back, boss!') } catch (x) { er.textContent = typeof x === 'string' ? x : 'Something went wrong. Try again.'; bt.disabled = false } };
+}
+/* On the GitHub copy the panel saves straight to the site's GitHub repository, with a key Sarah makes once on GitHub */
+async function ghLogin(change) {
+  const x = '<button class="i" data-x aria-label="Close">×</button>', enter = async () => { owner = true; logged = true; bar(); dash(); Kirah.setMood('happy', 2500); Kirah.spin(); App.talk('Welcome back, boss!') };
+  if (!change && (await Host.status().catch(() => ({}))).logged) return enter();
+  const p = panel(`<header><b>${change ? 'Change key' : 'Log in'}</b>${x}</header><div><form><p class="note">Paste your GitHub key for this site. This browser keeps it until you press Log out, so log out on a shared computer.</p><label>GitHub key<input id="lg-key" type="password" autocomplete="off" spellcheck="false" required></label><p class="err" role="alert"></p><button class="b go">Log in</button><p class="note">No key yet? <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Make one on GitHub</a>: only the Sarah.Kirah repository, with Contents set to Read and write. Changes reach visitors about a minute after you save.</p></form></div>`);
+  $('form input', p).focus(); $('form', p).onsubmit = async e => { e.preventDefault(); const er = $('.err', p), b = $('form .go', p); er.textContent = ''; b.disabled = true; try { await Host.login({ pass: $('#lg-key').value }); await enter() } catch (x) { er.textContent = x.message || 'Something went wrong. Try again.'; b.disabled = false } };
 }
 /* On Sarah's own hosting the server checks the username and password */
 async function hostLogin(change) {
