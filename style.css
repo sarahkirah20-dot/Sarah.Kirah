@@ -93,6 +93,6 @@ nav .logo,nav .btn,nav #snd{order:1}
 nav::before{content:"";order:2;flex-basis:100%;height:1px;margin-top:12px;background:linear-gradient(90deg,rgba(190,150,255,.4),rgba(190,150,255,.08))}
 nav a:not(.logo):not(.btn){display:block;order:3;padding:11px 0 4px;font-size:14.5px;font-weight:550;color:#cfc4e6;pointer-events:auto}
 nav a:not(.logo):not(.btn)+a:not(.btn){margin-left:6px}
-#top .slot{top:calc(11svh + 40px);height:calc(46svh - 30px)}
+#top .slot{top:max(200px,calc(11svh + 96px));height:calc(46svh - 90px)}
 }
 @media(max-width:340px){nav a:not(.logo):not(.btn){font-size:13px}nav a:not(.logo):not(.btn)+a:not(.btn){margin-left:0}}

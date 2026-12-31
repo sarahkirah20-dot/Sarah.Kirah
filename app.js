@@ -171,7 +171,7 @@ Kirah.target = o => {
   if (s) Object.assign(o, { x: s.left + s.width / 2, y: s.top + s.height / 2, s: Math.min(s.width * .95, s.height), ry: 0 });
   else if (!name) { Object.assign(o, { x: W - (W < 760 ? 46 : 84), y: H - (W < 760 ? 60 : 100), s: W < 760 ? 92 : 158, ry: -.35 }); const w = $('#work').getBoundingClientRect(); if (w.top < H * .6 && w.bottom > H * .5) name = 'work' }
   if (name !== spot) { spot = name; Kirah.spin(); if (!viewing) Kirah.wear(name === 'contact' ? 'sign' : 'none'); const l = pick(name); if (l && !said.has(name) && introDone) { said.add(name); setTimeout(() => spot === name && talk(l), 700) } }
-  const w = say.offsetWidth, h = say.offsetHeight; say.style.transform = `translate(${clamp(Kirah.pos.x - w * .3, 10, W - w - 10)}px,${clamp(Kirah.pos.y - Kirah.pos.s * .52 - h - 4, W < 761 ? 128 : 78, H - 90)}px)`;
+  const w = say.offsetWidth, h = say.offsetHeight; say.style.transform = `translate(${clamp(Kirah.pos.x - w * .3, 10, W - w - 10)}px,${clamp(Kirah.pos.y - Kirah.pos.s * .52 - h - 4, W < 761 ? 124 : 78, H - 90)}px)`;
 };
 Kirah.onsleep = () => talk('zzz…', 2500); Kirah.onwake = () => talk('I wasn’t sleeping!', 2000);
 let clicks = []; addEventListener('click', e => { if (!Kirah.hit(e.clientX, e.clientY) || e.target.closest('a,button,input,textarea,select,#panel,[contenteditable=true]')) return; const t = performance.now(); clicks = clicks.filter(c => t - c < 2200).concat(t); if (clicks.length >= 5) { clicks = []; talk('Okay, that’s it!', 1600); Kirah.explode() } else if (clicks.length === 4) { Kirah.setMood('sad', 1800); talk('Hey, stop poking me.') } else { Kirah.setMood('happy', 1200); Kirah.spin(); if (clicks.length === 1) talk(pick('poke'), 2600) } });
