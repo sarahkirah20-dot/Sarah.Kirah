@@ -40,7 +40,9 @@ function grid() {
   const ps = App.projects(), cats = ['All', ...new Set(ps.map(p => p.cat).filter(Boolean))]; if (!cats.includes(App.filter)) App.filter = 'All';
   $('#filters').innerHTML = cats.map(c => `<button aria-pressed="${c === App.filter}" data-c="${esc(c)}">${esc(c)}</button>`).join('');
   const f = ps.filter(p => App.filter === 'All' || p.cat === App.filter), show = App.all || App.filter !== 'All' ? f : f.slice(0, 12);
-  $('#grid').innerHTML = show.map(p => `<a class="card" href="#p-${esc(p.id)}" data-id="${esc(p.id)}" style="--r:${(p.cover.w / p.cover.h) || 1}"><span class="pic"><img src="${esc(url(p.cover.src))}" alt="" loading="lazy" width="${+p.cover.w || 1}" height="${+p.cover.h || 1}"><span class="sel"></span></span><strong data-p="title">${esc(p.title)}</strong><small data-p="sub">${esc(p.sub || p.cat)}</small></a>`).join('') || '<p>No projects here yet.</p>';
+  /* covers: square ones stay square, every other shape is shown as a 4:5 crop so the rows line up */
+  const cardR = c => { const q = (c.w / c.h) || 1; return Math.abs(q - 1) < .06 ? 1 : .8 };
+  $('#grid').innerHTML = show.map(p => `<a class="card" href="#p-${esc(p.id)}" data-id="${esc(p.id)}" style="--r:${cardR(p.cover)}"><span class="pic"><img src="${esc(url(p.cover.src))}" alt="" loading="lazy" width="${+p.cover.w || 1}" height="${+p.cover.h || 1}"><span class="sel"></span></span><strong data-p="title">${esc(p.title)}</strong><small data-p="sub">${esc(p.sub || p.cat)}</small></a>`).join('') || '<p>No projects here yet.</p>';
   $('#more').hidden = f.length <= show.length; $('#more').textContent = `Show all ${f.length} projects`;
 }
 $('#filters').onclick = e => { const b = e.target.closest('button'); if (!b) return; App.filter = b.dataset.c; grid(); drop(); ScrollTrigger.refresh() };
@@ -169,7 +171,7 @@ Kirah.target = o => {
   if (s) Object.assign(o, { x: s.left + s.width / 2, y: s.top + s.height / 2, s: Math.min(s.width * .95, s.height), ry: 0 });
   else if (!name) { Object.assign(o, { x: W - (W < 760 ? 46 : 84), y: H - (W < 760 ? 60 : 100), s: W < 760 ? 92 : 158, ry: -.35 }); const w = $('#work').getBoundingClientRect(); if (w.top < H * .6 && w.bottom > H * .5) name = 'work' }
   if (name !== spot) { spot = name; Kirah.spin(); if (!viewing) Kirah.wear(name === 'contact' ? 'sign' : 'none'); const l = pick(name); if (l && !said.has(name) && introDone) { said.add(name); setTimeout(() => spot === name && talk(l), 700) } }
-  const w = say.offsetWidth, h = say.offsetHeight; say.style.transform = `translate(${clamp(Kirah.pos.x - w * .3, 10, W - w - 10)}px,${clamp(Kirah.pos.y - Kirah.pos.s * .52 - h - 4, 78, H - 90)}px)`;
+  const w = say.offsetWidth, h = say.offsetHeight; say.style.transform = `translate(${clamp(Kirah.pos.x - w * .3, 10, W - w - 10)}px,${clamp(Kirah.pos.y - Kirah.pos.s * .52 - h - 4, W < 761 ? 128 : 78, H - 90)}px)`;
 };
 Kirah.onsleep = () => talk('zzz…', 2500); Kirah.onwake = () => talk('I wasn’t sleeping!', 2000);
 let clicks = []; addEventListener('click', e => { if (!Kirah.hit(e.clientX, e.clientY) || e.target.closest('a,button,input,textarea,select,#panel,[contenteditable=true]')) return; const t = performance.now(); clicks = clicks.filter(c => t - c < 2200).concat(t); if (clicks.length >= 5) { clicks = []; talk('Okay, that’s it!', 1600); Kirah.explode() } else if (clicks.length === 4) { Kirah.setMood('sad', 1800); talk('Hey, stop poking me.') } else { Kirah.setMood('happy', 1200); Kirah.spin(); if (clicks.length === 1) talk(pick('poke'), 2600) } });

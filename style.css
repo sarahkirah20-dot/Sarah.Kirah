@@ -83,3 +83,16 @@ footer{padding:40px max(5vw,20px) 60px;display:flex;flex-wrap:wrap;gap:20px 30px
 #track>*,#track figure{left:0;top:0;aspect-ratio:auto;max-width:none}#track img{display:block;object-fit:cover}
 #skip{display:none!important}
 #arena:not(.live):not(.flat) #words{visibility:hidden}.edit #arena #words{visibility:visible}#arena.flat{height:auto}#arena.flat #words{height:auto;align-content:start}
+
+/* Work grid: three across on wider screens, bigger covers (square covers keep their shape) */
+@media(min-width:761px){#grid::after{flex-grow:0}.card{flex-basis:calc(var(--r)*29vw);max-width:calc(var(--r)*560px)}.card img{object-position:center 30%}}
+/* Phone header: the section links sit in their own row under the logo */
+@media(max-width:760px){
+nav{flex-wrap:wrap;row-gap:0;z-index:61;padding-bottom:16px;background:linear-gradient(#000 72%,rgba(0,0,0,.85) 86%,transparent)}
+nav .logo,nav .btn,nav #snd{order:1}
+nav::before{content:"";order:2;flex-basis:100%;height:1px;margin-top:12px;background:linear-gradient(90deg,rgba(190,150,255,.4),rgba(190,150,255,.08))}
+nav a:not(.logo):not(.btn){display:block;order:3;padding:11px 0 4px;font-size:14.5px;font-weight:550;color:#cfc4e6;pointer-events:auto}
+nav a:not(.logo):not(.btn)+a:not(.btn){margin-left:6px}
+#top .slot{top:calc(11svh + 40px);height:calc(46svh - 30px)}
+}
+@media(max-width:340px){nav a:not(.logo):not(.btn){font-size:13px}nav a:not(.logo):not(.btn)+a:not(.btn){margin-left:0}}
